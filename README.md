@@ -227,9 +227,7 @@ Este proyecto está bajo la Licencia MIT. Puedes usarlo, modificarlo y distribui
 
 ## 👨‍💻 Autor / Créditos
 
-Desarrollado como parte del portafolio práctico de un estudiante de **SENATI, quinto semestre (2026), con finalización proyectada en 2027**, con perfil profesional orientado a **Ingeniería de Soporte TI** y especialización en **ciberseguridad ofensiva, defensiva y Purple Team**.
-
-Este sitio sirve como laboratorio práctico para aplicar conceptos de seguridad web, ingeniería social simulada y hardening de aplicaciones estáticas.
+Creado con dedicación por @CodigoSecreto. Proyecto personal concebido como espacio de experimentación técnica para perfeccionar el diseño, la estructura y el endurecimiento de sitios estáticos.
 
 ---
 
