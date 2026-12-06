@@ -1,18 +1,18 @@
-# 💌 Una pregunta especial
+# 💌 Tengo algo que decirte... ❤️
 
-Sitio web estático para una declaración de amor, listo para **GitHub Pages**.
-Incluye minijuego de corazones, botón "No" evasivo, confeti y notificación opcional por Formspree.
+Sitio web estático renovado para una declaración de amor, listo para **GitHub Pages**.
+Incluye generador de enlaces personalizados, minijuego de 5 corazones, botón "No" evasivo, confeti y notificación opcional por Formspree.
 
 ---
 
-## 📂 Estructura del proyecto
+## 📂 Estructura
 
 ```
 ├── index.html              # Estructura principal
 ├── css/
-│   └── style.css           # Todos los estilos (extraído del HTML original)
+│   └── style.css           # Estilos (extraídos del HTML)
 ├── js/
-│   └── script.js           # Toda la lógica (extraída del HTML original)
+│   └── script.js           # Lógica completa (extraída del HTML)
 ├── _headers                # Cabeceras de seguridad para GitHub Pages
 ├── .gitignore
 └── README.md
@@ -22,99 +22,79 @@ Incluye minijuego de corazones, botón "No" evasivo, confeti y notificación opc
 
 ## 🚀 Publicar en GitHub Pages
 
-1. Crea un repositorio público en GitHub (ej. `declaracion-amor`).
-2. Sube este código:
+1. Sube este código a tu repositorio:
 
    ```bash
-   git init
    git add .
-   git commit -m "feat: sitio de declaración de amor"
-   git remote add origin https://github.com/TU_USUARIO/TU_REPOSITORIO.git
-   git branch -M main
-   git push -u origin main
+   git commit -m "feat: sitio renovado de declaración de amor"
+   git push origin main
    ```
 
-3. Ve a **Settings → Pages** en tu repositorio.
-4. En **Build and deployment → Source**, selecciona **Deploy from a branch** y la rama `main` (carpeta `/root`).
-5. Guarda. Tu sitio estará en:  
+2. Ve a **Settings → Pages** en tu repositorio.
+3. En **Build and deployment → Source**, selecciona **Deploy from a branch**, rama `main`, carpeta `/ (root)`.
+4. Guarda. Tu sitio estará en:  
    `https://TU_USUARIO.github.io/TU_REPOSITORIO/`
 
 ---
 
-## 📧 Configurar Formspree (notificación por email)
+## 🔗 Generar tu enlace personalizado
 
-Cuando la persona responde "SÍ", el sitio puede enviarte una notificación opcional por correo.
+Haz clic en el botón **"Crea el tuyo ✨"** (esquina inferior derecha) y rellena:
 
-1. Crea un formulario gratuito en [Formspree](https://formspree.io).
-2. Copia la URL del endpoint (formato `https://formspree.io/f/XXXXXXXX`).
-3. Abre `/workspace/js/script.js` y busca `CONFIG.formspreeEndpoint`.
-4. Reemplaza el texto vacío por tu endpoint:
+- **Nombre de la persona**: ej. Camila o Mateo
+- **Tipo de propuesta**: novia / novio / pareja / cita
+- **Mensaje final personalizado** (opcional)
+- **ID de Formspree** (opcional): solo el identificador, ej. `xabcdefg`
 
-   ```js
-   formspreeEndpoint: "https://formspree.io/f/TU_ID_AQUÍ",
-   ```
-
-5. Vuelve a subir los cambios a GitHub. GitHub Pages se actualizará automáticamente.
-
-> Si dejas el endpoint vacío, el sitio funciona igual, solo que no envía notificaciones por email.
+Al pulsar **Generar enlace**, se crea una URL única con identificador (`?d=...`) que puedes copiar y compartir. Cada enlace es independiente, así que varias personas pueden usarlo al mismo tiempo sin interferir entre sí.
 
 ---
 
-## 👤 Personalizar nombre y rol (multiusuario)
+## 📧 Notificación opcional con Formspree
 
-La página se personaliza **por URL**, así que varias personas pueden usarla al mismo tiempo sin interferir entre sí.
+Cuando alguien responde **"¡SÍ, ACEPTO!"**, el sitio puede enviarte una notificación por correo:
 
-Añade parámetros a la URL:
+1. Crea un formulario gratis en [formspree.io](https://formspree.io).
+2. Copia solo el ID del endpoint (la parte después de `https://formspree.io/f/`), ej. `xabcdefg`.
+3. Al generar tu enlace, pega ese ID en el campo **ID de Formspree**.
+4. Comparte el enlace generado. Cuando se acepte la propuesta, recibirás el aviso por email.
 
-| Parámetro | Valores permitidos | Ejemplo |
-|-----------|-------------------|---------|
-| `nombre` | Cualquier texto (máx. 35 caracteres) | `Ana`, `Carlos` |
-| `rol` | `novia`, `novio`, `pareja` | `novia` |
-
-**Ejemplos:**
-
-- Declaración de chica a chico:  
-  `https://TU_USUARIO.github.io/TU_REPO/?nombre=Lucía&rol=novia`
-- Declaración de chico a chica:  
-  `https://TU_USUARIO.github.io/TU_REPO/?nombre=Martín&rol=novio`
-- Genérico:  
-  `https://TU_USUARIO.github.io/TU_REPO/?nombre=Sofía&rol=pareja`
-
-Cada enlace es independiente: el nombre y el rol solo se aplican a quien abra ese enlace concreto.
+> Si dejas el ID vacío, el sitio funciona igual; solo no envía notificaciones.
 
 ---
 
 ## 🔒 Medidas de seguridad incluidas
 
-- **CSP (Content-Security-Policy):** solo permite scripts y estilos propios, y conexión a Formspree.
-- **X-Frame-Options: DENY:** evita que el sitio se incruste en iframes (clickjacking).
-- **X-Content-Type-Options: nosniff:** evita el sniffing de tipos MIME.
-- **Referrer-Policy: no-referrer:** no envía información de origen al salir del sitio.
+- **CSP (Content-Security-Policy):** solo scripts/estilos propios, conexión solo a Formspree.
+- **X-Frame-Options: DENY:** evita clickjacking (iframes).
+- **X-Content-Type-Options: nosniff:** evita sniffing de tipos MIME.
+- **Referrer-Policy: no-referrer:** no envía origen al salir.
 - **Permissions-Policy:** desactiva cámara, micrófono, geolocalización y pago.
-- **frame-ancestors 'none':** el sitio no puede ser embebido en otros sitios.
-- **Sanitización de entrada:** el nombre y rol de la URL se limpian antes de mostrarse (evita XSS básico).
-- **Todo el sitio es estático:** no hay base de datos ni backend propio que exponga datos.
+- **frame-ancestors 'none':** el sitio no puede embebirse en otros sitios.
+- **Sanitización de entrada:** nombre, rol y mensaje se limpian antes de mostrarse (protección XSS básica).
+- **Identificador único por enlace:** cada propuesta tiene su propio ID y aceptación se guarda en `localStorage` por instancia.
+- **Sitio 100 % estático:** no hay base de datos ni backend propio.
 
 Las cabeceras se aplican automáticamente mediante el archivo `_headers` de GitHub Pages.
 
 ---
 
-## ♿ Accesibilidad
+## ♟️ Características
 
-- Navegable con teclado.
-- Indicadores de progreso (`aria-label`).
-- Preferencia `prefers-reduced-motion` para desactivar animaciones si el usuario lo desea.
-- Colores con suficiente contraste sobre fondo oscuro.
+- Generador de enlaces personalizados desde "Crea el tuyo"
+- Nombre, tipo de propuesta y mensaje final configurables
+- Enlaces individuales con identificador único
+- Minijuego de 5 corazones (móvil y escritorio)
+- Botón "No" evasivo en PC y móvil
+- Celebración con confeti, fecha y ticket final
+- Notificación opcional mediante Formspree
+- Diseño adaptable (responsive) y sin librerías externas
 
 ---
 
 ## 🛠️ Tecnologías
 
-- HTML5
-- CSS3 (variables, backdrop-filter, grid/flex)
-- JavaScript vanilla (sin dependencias)
-- GitHub Pages (hosting gratuito con HTTPS)
-- Formspree (email opcional)
+HTML5 + CSS3 + JavaScript vanilla (sin dependencias), GitHub Pages con HTTPS, Formspree (email opcional).
 
 ---
 

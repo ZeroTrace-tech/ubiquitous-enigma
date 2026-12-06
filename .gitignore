@@ -1,19 +1,12 @@
-# Dependencias y entornos
 node_modules/
 .env
 .env.local
 .env.*.local
-
-# Sistemas operativos
 .DS_Store
 Thumbs.db
-
-# IDE
 .vscode/
 .idea/
 *.swp
 *.swo
-
-# Builds
 dist/
 build/

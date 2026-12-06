@@ -1,385 +1,583 @@
 "use strict";
 
-/* =========================================
-   CONFIGURACIÓN
-   ========================================= */
+/* ==========================================
+   CONFIGURACIÓN GENERAL
+   ========================================== */
 
 const CONFIG = {
+  defaultName: "personita especial",
+  defaultRole: "novia",
+  defaultFinalMsg:
+    "Acabas de hacerme la persona más feliz del mundo. Prepárate para nuestra próxima cita.",
   heartsToCatch: 5,
 
-  /**
-   * Reemplaza este valor por tu endpoint real de Formspree.
-   * Ejemplo: https://formspree.io/f/TU_ID_DE_FORMULARIO
-   * Dejarlo vacío desactiva el envío de notificaciones por email.
-   */
-  formspreeEndpoint: "",
-
-  noMessages: [
-    "¿Segura? 🥺",
-    "Piénsalo otra vez 💗",
-    "¡No me hagas esto! 😭",
-    "Dame una oportunidad ❤️",
-    "Mi corazón dice que sí 💘",
-    "¿Y si lo intentamos? 🥹"
+  noPhrases: [
+    "¿Segura/o? 🥺",
+    "Piénsalo bien... ✨",
+    "Error 404: opción no válida 🚫",
+    "¡Ese botón está roto! 😂",
+    "Mira el botón rosa 👉",
+    "¡No te vas a arrepentir! 💖",
+    "Última oportunidad... 🙈"
   ]
 };
 
-/* =========================================
-   PERSONALIZACIÓN POR URL (multiusuario)
-   =========================================
-   Cada visitante puede personalizar la página mediante parámetros en la URL,
-   sin afectar a otros usuarios. Ejemplo:
-   https://TU_USUARIO.github.io/TU_REPO/?nombre=Ana&rol=novia
-   */
+const ALLOWED_ROLES = ["novia", "novio", "pareja", "cita"];
 
-const params = new URLSearchParams(window.location.search);
+/* ==========================================
+   CODIFICACIÓN DEL ENLACE (Base64 URL-safe)
+   ========================================== */
 
-function safeName(value) {
-  const name = (value || "persona especial")
-    .trim()
-    .replace(/[<>]/g, "")
-    .slice(0, 35);
-  return name || "persona especial";
-}
-
-function safeRole(value) {
-  const allowed = ["novia", "novio", "pareja"];
-  const role = (value || "pareja").toLowerCase().trim();
-  return allowed.includes(role) ? role : "pareja";
-}
-
-const personName = safeName(params.get("nombre"));
-const relationship = safeRole(params.get("rol"));
-
-document.getElementById("person-name").textContent = personName;
-document.getElementById("relationship").textContent = relationship;
-
-/* =========================================
-   NAVEGACIÓN ENTRE PASOS
-   ========================================= */
-
-let currentStep = 1;
-
-const steps = [...document.querySelectorAll(".step")];
-const dots = [...document.querySelectorAll(".dot")];
-
-function showStep(number) {
-  currentStep = number;
-
-  steps.forEach((step, index) => {
-    step.classList.toggle("active", index === number - 1);
-  });
-
-  dots.forEach((dot, index) => {
-    dot.classList.toggle("active", index < number);
-  });
-}
-
-document.getElementById("start-btn").addEventListener("click", () => {
-  showStep(2);
-});
-
-document.getElementById("game-intro-btn").addEventListener("click", () => {
-  showStep(3);
-  startGame();
-});
-
-/* =========================================
-   MINIJUEGO DE CORAZONES
-   ========================================= */
-
-const arena = document.getElementById("minigame-arena");
-const heartsCounter = document.getElementById("hearts-left");
-const progressFill = document.getElementById("game-progress-fill");
-const gameMessage = document.getElementById("game-message");
-
-let caughtHearts = 0;
-let gameActive = false;
-let gameTimer = null;
-
-function updateGameProgress() {
-  heartsCounter.textContent =
-    `${caughtHearts}/${CONFIG.heartsToCatch}`;
-
-  progressFill.style.width =
-    `${(caughtHearts / CONFIG.heartsToCatch) * 100}%`;
-}
-
-function createHeart() {
-  if (!gameActive || currentStep !== 3) return;
-
-  arena.innerHTML = "";
-
-  const heart = document.createElement("button");
-  heart.type = "button";
-  heart.className = "target-heart";
-  heart.textContent = "💗";
-  heart.setAttribute("aria-label", "Atrapar corazón");
-
-  const maxX = Math.max(0, arena.clientWidth - 55);
-  const maxY = Math.max(0, arena.clientHeight - 55);
-
-  heart.style.left = `${Math.random() * maxX}px`;
-  heart.style.top = `${Math.random() * maxY}px`;
-
-  heart.addEventListener("click", () => {
-    if (!gameActive) return;
-
-    caughtHearts++;
-    updateGameProgress();
-
-    if (caughtHearts >= CONFIG.heartsToCatch) {
-      finishGame();
-    } else {
-      gameMessage.textContent = "¡Muy bien! Sigue atrapando 💕";
-      createHeart();
+const PayloadCodec = {
+  encode(data) {
+    const bytes = new TextEncoder().encode(JSON.stringify(data));
+    let binary = "";
+    for (const byte of bytes) {
+      binary += String.fromCharCode(byte);
     }
-  }, { once: true });
+    return btoa(binary)
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/g, "");
+  },
 
-  arena.appendChild(heart);
+  decode(value) {
+    try {
+      if (!value || value.length > 5000) return null;
+      let base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+      while (base64.length % 4) base64 += "=";
+      const binary = atob(base64);
+      const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+      const data = JSON.parse(new TextDecoder().decode(bytes));
+      if (!data || typeof data !== "object") return null;
+      if (typeof data.id !== "string" || data.id.length > 80) return null;
+      if (typeof data.n !== "string" || data.n.length > 35) return null;
+      if (!ALLOWED_ROLES.includes(data.r)) return null;
+      return {
+        id: data.id,
+        n: data.n,
+        r: data.r,
+        m: typeof data.m === "string" ? data.m.slice(0, 180) : "",
+        f: typeof data.f === "string" ? data.f : ""
+      };
+    } catch {
+      return null;
+    }
+  }
+};
+
+/* ==========================================
+   UTILIDADES
+   ========================================== */
+
+function cleanText(value, fallback, maxLength = 180) {
+  if (typeof value !== "string") return fallback;
+  const cleaned = value.replace(/[<>]/g, "").trim().slice(0, maxLength);
+  return cleaned || fallback;
 }
 
-function startGame() {
-  clearTimeout(gameTimer);
-  caughtHearts = 0;
-  gameActive = true;
-  updateGameProgress();
-  gameMessage.textContent = "¡Atrapa los corazones! ❤️";
-  createHeart();
+function createUniqueId() {
+  if (window.crypto && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 }
 
-function finishGame() {
-  gameActive = false;
-  clearTimeout(gameTimer);
-  arena.innerHTML = '<div style="padding:80px 10px;font-size:40px">💖💖💖</div>';
-  gameMessage.textContent = "¡Lo conseguiste! Preparando tu sorpresa...";
-  gameTimer = setTimeout(() => showStep(4), 1300);
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return true;
+  }
+  const input = document.createElement("textarea");
+  input.value = text;
+  input.style.position = "fixed";
+  input.style.opacity = "0";
+  document.body.appendChild(input);
+  input.select();
+  const success = document.execCommand("copy");
+  input.remove();
+  if (!success) throw new Error("No se pudo copiar el enlace.");
+  return true;
 }
 
-/* =========================================
-   BOTÓN "NO" EVASIVO
-   ========================================= */
+/* ==========================================
+   JUEGO DE CORAZONES (5 corazones)
+   ========================================== */
 
-const noBtn = document.getElementById("no-btn");
-const yesBtn = document.getElementById("yes-btn");
-const answerArea = document.getElementById("answer-area");
-const answerNotice = document.getElementById("answer-notice");
+class HeartCatcherGame {
+  constructor(onComplete) {
+    this.arena = document.getElementById("minigame-arena");
+    this.remainingElement = document.getElementById("hearts-left");
+    this.progressElement = document.getElementById("game-progress-fill");
+    this.statusElement = document.getElementById("game-status");
 
-let noAttempts = 0;
-let yesScale = 1;
-let lastNoMove = 0;
-
-function moveNoButton() {
-  if (currentStep !== 4) return;
-
-  const now = Date.now();
-  if (now - lastNoMove < 350) return;
-  lastNoMove = now;
-
-  noAttempts++;
-
-  const message =
-    CONFIG.noMessages[noAttempts % CONFIG.noMessages.length];
-
-  answerNotice.textContent = message;
-
-  yesScale = Math.min(1.45, yesScale + 0.06);
-  yesBtn.style.transform = `scale(${yesScale})`;
-
-  const rect = noBtn.getBoundingClientRect();
-  const margin = 12;
-
-  const maxX = Math.max(margin, window.innerWidth - rect.width - margin);
-  const maxY = Math.max(margin, window.innerHeight - rect.height - margin);
-
-  const x = margin + Math.random() * (maxX - margin);
-  const y = margin + Math.random() * (maxY - margin);
-
-  noBtn.style.position = "fixed";
-  noBtn.style.left = `${x}px`;
-  noBtn.style.top = `${y}px`;
-  noBtn.style.zIndex = "20";
-}
-
-noBtn.addEventListener("pointerenter", (event) => {
-  if (event.pointerType === "mouse") moveNoButton();
-});
-
-noBtn.addEventListener("pointerdown", (event) => {
-  event.preventDefault();
-  moveNoButton();
-});
-
-/* =========================================
-   NOTIFICACIÓN FORMSPREE (OPCIONAL)
-   ========================================= */
-
-async function sendNotification() {
-  const endpoint = CONFIG.formspreeEndpoint.trim();
-
-  if (!/^https:\/\/formspree\.io\/f\/[a-zA-Z0-9]+$/.test(endpoint)) {
-    return {
-      sent: false,
-      message: "Notificación externa no configurada."
-    };
+    this.total = CONFIG.heartsToCatch;
+    this.caught = 0;
+    this.active = false;
+    this.moveTimer = null;
+    this.onComplete = onComplete;
   }
 
-  const payload = {
-    nombre: personName,
-    rol: relationship,
-    respuesta: "Sí, aceptó la propuesta ❤️",
-    intentos: noAttempts,
-    fecha: new Date().toLocaleString("es-PE")
-  };
+  start() {
+    this.stop();
+    this.caught = 0;
+    this.active = true;
+    this.arena.innerHTML = `
+      <div class="game-progress-bar">
+        <div class="game-progress-fill" id="game-progress-fill"></div>
+      </div>
+    `;
+    this.progressElement = document.getElementById("game-progress-fill");
+    this.updateUI();
+    this.statusElement.textContent = "¡Atrapa los corazones! ❤️";
+    this.spawnHeart();
+  }
 
-  try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      },
-      body: JSON.stringify(payload)
-    });
+  updateUI() {
+    const remaining = Math.max(0, this.total - this.caught);
+    this.remainingElement.textContent = remaining;
+    this.progressElement.style.width = `${(this.caught / this.total) * 100}%`;
+  }
 
-    if (!response.ok) throw new Error("Error de envío");
+  spawnHeart() {
+    if (!this.active) return;
+    if (this.caught >= this.total) {
+      this.finish();
+      return;
+    }
 
-    return { sent: true, message: "Notificación enviada." };
-  } catch (error) {
-    console.error("No se pudo enviar la notificación:", error);
-    return {
-      sent: false,
-      message: "No se pudo enviar la notificación."
+    const heart = document.createElement("button");
+    heart.type = "button";
+    heart.className = "target-heart";
+    heart.textContent = ["💖", "💘", "💝", "💓"][Math.floor(Math.random() * 4)];
+    heart.setAttribute("aria-label", "Atrapar corazón");
+    this.arena.appendChild(heart);
+
+    const moveRandomly = () => {
+      if (!this.active || !heart.isConnected) return;
+      const maxX = Math.max(0, this.arena.clientWidth - 48);
+      const maxY = Math.max(0, this.arena.clientHeight - 48);
+      heart.style.left = `${Math.random() * maxX}px`;
+      heart.style.top = `${Math.random() * maxY}px`;
     };
+
+    moveRandomly();
+    clearInterval(this.moveTimer);
+    this.moveTimer = setInterval(moveRandomly, 1000);
+
+    heart.addEventListener("click", () => {
+      if (!this.active) return;
+      clearInterval(this.moveTimer);
+      heart.remove();
+      this.caught++;
+      this.updateUI();
+      if (this.caught >= this.total) {
+        this.finish();
+      } else {
+        this.statusElement.textContent = "¡Muy bien! Sigue así 💕";
+        this.spawnHeart();
+      }
+    }, { once: true });
+  }
+
+  finish() {
+    this.stop();
+    this.arena.innerHTML = `<div style="padding:75px 10px;font-size:42px">💖💖💖</div>`;
+    this.statusElement.textContent = "¡Lo conseguiste! Preparando tu sorpresa...";
+    setTimeout(() => this.onComplete(), 1000);
+  }
+
+  stop() {
+    this.active = false;
+    clearInterval(this.moveTimer);
+    this.moveTimer = null;
   }
 }
 
-/* =========================================
-   CONFETI
-   ========================================= */
+/* ==========================================
+   EFECTOS DE CELEBRACIÓN (Confeti)
+   ========================================== */
 
-const canvas = document.getElementById("confetti");
-const ctx = canvas.getContext("2d");
+class ParticleEngine {
+  constructor() {
+    this.canvas = document.getElementById("fx-canvas");
+    this.ctx = this.canvas.getContext("2d");
+    this.particles = [];
+    this.running = false;
+    this.resize();
+    window.addEventListener("resize", () => this.resize());
+  }
 
-let particles = [];
-let animationId = null;
+  resize() {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = window.innerWidth * ratio;
+    this.canvas.height = window.innerHeight * ratio;
+    this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
 
-function resizeCanvas() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = window.innerWidth * dpr;
-  canvas.height = window.innerHeight * dpr;
-  canvas.style.width = `${window.innerWidth}px`;
-  canvas.style.height = `${window.innerHeight}px`;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-
-window.addEventListener("resize", resizeCanvas);
-resizeCanvas();
-
-function launchConfetti() {
-  cancelAnimationFrame(animationId);
-
-  const colors = [
-    "#ff4b7d", "#ff91b0", "#ffd166",
-    "#b56cff", "#ffffff", "#ff77a8"
-  ];
-
-  particles = Array.from({ length: 130 }, () => ({
-    x: Math.random() * window.innerWidth,
-    y: -Math.random() * window.innerHeight,
-    size: 4 + Math.random() * 6,
-    speed: 2 + Math.random() * 5,
-    drift: (Math.random() - .5) * 3,
-    rotation: Math.random() * 360,
-    rotationSpeed: (Math.random() - .5) * 8,
-    color: colors[Math.floor(Math.random() * colors.length)]
-  }));
-
-  const start = performance.now();
-  const duration = 6500;
-
-  function animate(now) {
-    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-
-    particles.forEach(p => {
-      p.y += p.speed;
-      p.x += p.drift;
-      p.rotation += p.rotationSpeed;
-
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rotation * Math.PI / 180);
-      ctx.fillStyle = p.color;
-      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 1.5);
-      ctx.restore();
-    });
-
-    particles = particles.filter(p => p.y < window.innerHeight + 20);
-
-    if (now - start < duration && particles.length) {
-      animationId = requestAnimationFrame(animate);
-    } else {
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  launchCelebration() {
+    const symbols = ["💖", "✨", "🌸", "🎉", "💘", "💕"];
+    for (let i = 0; i < 100; i++) {
+      this.particles.push({
+        x: window.innerWidth / 2,
+        y: window.innerHeight / 2,
+        vx: (Math.random() - .5) * 15,
+        vy: (Math.random() - .7) * 15,
+        size: Math.random() * 17 + 14,
+        symbol: symbols[Math.floor(Math.random() * symbols.length)],
+        alpha: 1,
+        gravity: .22
+      });
+    }
+    if (!this.running) {
+      this.running = true;
+      requestAnimationFrame(() => this.loop());
     }
   }
 
-  animationId = requestAnimationFrame(animate);
+  loop() {
+    this.ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    this.particles = this.particles.filter(p => p.alpha > 0);
+    for (const p of this.particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      p.alpha -= .009;
+      this.ctx.save();
+      this.ctx.globalAlpha = Math.max(0, p.alpha);
+      this.ctx.font = `${p.size}px serif`;
+      this.ctx.fillText(p.symbol, p.x, p.y);
+      this.ctx.restore();
+    }
+    if (this.particles.length) {
+      requestAnimationFrame(() => this.loop());
+    } else {
+      this.running = false;
+      this.ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
 }
 
-/* =========================================
-   ACEPTAR Y CELEBRAR
-   ========================================= */
+/* ==========================================
+   APLICACIÓN PRINCIPAL
+   ========================================== */
 
-yesBtn.addEventListener("click", async () => {
-  if (currentStep !== 4) return;
+class ProposalApp {
+  constructor() {
+    this.currentStep = 1;
+    this.noAttempts = 0;
+    this.yesScale = 1;
+    this.notified = false;
+    this.noMoveCooldown = false;
 
-  yesBtn.disabled = true;
-  noBtn.style.display = "none";
+    this.steps = [...document.querySelectorAll(".step")];
+    this.dots = [...document.querySelectorAll(".dot")];
 
-  document.getElementById("ticket-date").textContent =
-    "Fecha especial: " +
-    new Date().toLocaleDateString("es-PE", {
-      day: "numeric",
-      month: "long",
-      year: "numeric"
+    this.btnYes = document.getElementById("btn-yes");
+    this.btnNo = document.getElementById("btn-no");
+    this.openCreatorBtn = document.getElementById("open-creator-btn");
+
+    this.fx = new ParticleEngine();
+
+    this.miniGame = new HeartCatcherGame(() => {
+      this.goToStep(4);
     });
 
-  showStep(5);
-  launchConfetti();
+    this.loadPersonalization();
+    this.bindEvents();
+    this.initCreatorMode();
 
-  const status = document.getElementById("notification-status");
-  const result = await sendNotification();
-  status.textContent = result.message;
-  yesBtn.disabled = false;
-});
+    if (new URLSearchParams(location.search).get("crear") === "1") {
+      this.openCreatorMode();
+    }
+  }
 
-/* =========================================
-   REINICIAR
-   ========================================= */
+  loadPersonalization() {
+    const params = new URLSearchParams(location.search);
+    const encoded = params.get("d");
+    const data = encoded ? PayloadCodec.decode(encoded) : null;
 
-document.getElementById("restart-btn").addEventListener("click", () => {
-  clearTimeout(gameTimer);
-  cancelAnimationFrame(animationId);
+    this.instanceId = data?.id || "default";
+    this.targetName = cleanText(
+      data?.n || params.get("nombre"),
+      CONFIG.defaultName,
+      35
+    );
+    const requestedRole = data?.r || params.get("rol");
+    this.targetRole = ALLOWED_ROLES.includes(requestedRole)
+      ? requestedRole
+      : CONFIG.defaultRole;
+    this.finalMessage = cleanText(data?.m, CONFIG.defaultFinalMsg, 180);
+    this.formspreeId = data?.f || "";
 
-  caughtHearts = 0;
-  noAttempts = 0;
-  yesScale = 1;
-  gameActive = false;
+    document.getElementById("target-name").textContent = this.targetName;
+    document.getElementById("role-title").textContent = this.targetRole;
+    document.getElementById("final-message").textContent = this.finalMessage;
 
-  arena.innerHTML = "";
-  updateGameProgress();
+    if (this.targetRole === "cita") {
+      document.getElementById("question-text").textContent = "¿Quieres salir conmigo?";
+      document.getElementById("role-title").textContent = "";
+    }
 
-  noBtn.style.position = "";
-  noBtn.style.left = "";
-  noBtn.style.top = "";
-  noBtn.style.zIndex = "";
-  noBtn.style.display = "";
+    document.getElementById("current-date").textContent =
+      "Fecha especial: " +
+      new Date().toLocaleDateString("es-PE", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
 
-  yesBtn.style.transform = "";
-  answerNotice.textContent = "";
-  document.getElementById("notification-status").textContent = "";
+    if (this.instanceId !== "default") {
+      try {
+        const accepted = localStorage.getItem(`accepted_${this.instanceId}`);
+        if (accepted === "true") {
+          this.goToStep(5);
+          document.getElementById("progress-dots").classList.add("hidden");
+          this.openCreatorBtn.classList.add("hidden");
+        }
+      } catch (error) {
+        console.warn("Almacenamiento local no disponible.", error);
+      }
+    }
+  }
 
-  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  bindEvents() {
+    document.querySelectorAll("[data-next]").forEach(button => {
+      button.addEventListener("click", () => {
+        const next = Number(button.dataset.next);
+        this.goToStep(next);
+        if (next === 3) {
+          this.miniGame.start();
+        }
+      });
+    });
 
-  showStep(1);
+    this.btnYes.addEventListener("click", () => {
+      this.acceptProposal();
+    });
+
+    this.btnNo.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse") {
+        this.evadeNoButton();
+      }
+    });
+
+    this.btnNo.addEventListener("pointerdown", event => {
+      event.preventDefault();
+      this.evadeNoButton();
+    });
+
+    this.openCreatorBtn.addEventListener("click", () => {
+      this.openCreatorMode();
+    });
+
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      this.restart();
+    });
+  }
+
+  goToStep(stepNumber) {
+    this.currentStep = stepNumber;
+    this.steps.forEach(step => {
+      step.classList.toggle(
+        "active",
+        step.dataset.step === String(stepNumber)
+      );
+    });
+    this.dots.forEach((dot, index) => {
+      dot.classList.toggle("active", index < stepNumber);
+    });
+    this.miniGame.stop();
+  }
+
+  openCreatorMode() {
+    this.miniGame.stop();
+    document.getElementById("progress-dots").classList.add("hidden");
+    this.openCreatorBtn.classList.add("hidden");
+    this.steps.forEach(step => {
+      step.classList.toggle(
+        "active",
+        step.dataset.step === "creator"
+      );
+    });
+    this.currentStep = "creator";
+  }
+
+  evadeNoButton() {
+    if (this.currentStep !== 4 || this.noMoveCooldown) return;
+    this.noMoveCooldown = true;
+    setTimeout(() => { this.noMoveCooldown = false; }, 350);
+
+    const phrase = CONFIG.noPhrases[this.noAttempts % CONFIG.noPhrases.length];
+    this.btnNo.textContent = phrase;
+    this.noAttempts++;
+    this.yesScale = Math.min(this.yesScale + .1, 1.7);
+    this.btnYes.style.transform = `scale(${this.yesScale})`;
+
+    const rect = this.btnNo.getBoundingClientRect();
+    const padding = 12;
+    const maxX = Math.max(padding, window.innerWidth - rect.width - padding);
+    const maxY = Math.max(padding, window.innerHeight - rect.height - padding);
+    const x = padding + Math.random() * (maxX - padding);
+    const y = padding + Math.random() * (maxY - padding);
+
+    this.btnNo.style.position = "fixed";
+    this.btnNo.style.left = `${x}px`;
+    this.btnNo.style.top = `${y}px`;
+    this.btnNo.style.zIndex = "60";
+  }
+
+  async acceptProposal() {
+    if (this.currentStep !== 4) return;
+    this.btnYes.disabled = true;
+    this.btnNo.classList.add("hidden");
+
+    try {
+      if (this.instanceId !== "default") {
+        localStorage.setItem(`accepted_${this.instanceId}`, "true");
+      }
+    } catch (error) {
+      console.warn("No se pudo guardar la aceptación.", error);
+    }
+
+    this.goToStep(5);
+    document.getElementById("progress-dots").classList.add("hidden");
+    this.openCreatorBtn.classList.add("hidden");
+    this.fx.launchCelebration();
+
+    const status = document.getElementById("notification-status");
+    if (this.formspreeId) {
+      status.textContent = "Enviando notificación...";
+      const result = await this.sendFormspreeNotification();
+      status.textContent = result
+        ? "Notificación enviada correctamente ❤️"
+        : "La propuesta fue aceptada, pero no se pudo enviar el aviso.";
+    }
+    this.btnYes.disabled = false;
+  }
+
+  async sendFormspreeNotification() {
+    if (this.notified) return true;
+    if (!/^[a-zA-Z0-9]+$/.test(this.formspreeId)) {
+      console.warn("El ID de Formspree no tiene un formato válido.");
+      return false;
+    }
+    this.notified = true;
+    const endpoint = `https://formspree.io/f/${this.formspreeId}`;
+    const payload = {
+      _subject: `❤️ ¡Dijo que sí! - ${this.targetName}`,
+      respuesta: "¡SÍ, ACEPTO!",
+      persona: this.targetName,
+      propuesta: this.targetRole,
+      intentosBotonNo: this.noAttempts,
+      fechaHora: new Date().toLocaleString("es-PE")
+    };
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) throw new Error(`Formspree respondió ${response.status}`);
+      return true;
+    } catch (error) {
+      console.error("Error de Formspree:", error);
+      this.notified = false;
+      return false;
+    }
+  }
+
+  initCreatorMode() {
+    const form = document.getElementById("creator-form");
+    const generatedBox = document.getElementById("generated-box");
+    const urlInput = document.getElementById("generated-url");
+    const status = document.getElementById("creator-status");
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const name = cleanText(document.getElementById("cfg-name").value, "", 35);
+      const role = document.getElementById("cfg-role").value;
+      const message = cleanText(document.getElementById("cfg-msg").value, "", 180);
+      const formspree = document.getElementById("cfg-formspree").value.trim();
+
+      if (!name) {
+        status.textContent = "Escribe el nombre de la persona.";
+        return;
+      }
+      if (!ALLOWED_ROLES.includes(role)) {
+        status.textContent = "Selecciona una propuesta válida.";
+        return;
+      }
+      if (formspree && !/^[a-zA-Z0-9]+$/.test(formspree)) {
+        status.textContent = "Revisa el ID de Formspree.";
+        return;
+      }
+
+      const payload = { id: createUniqueId(), n: name, r: role };
+      if (message) payload.m = message;
+      if (formspree) payload.f = formspree;
+
+      const encoded = PayloadCodec.encode(payload);
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      const finalUrl = `${baseUrl}?d=${encoded}`;
+
+      urlInput.value = finalUrl;
+      generatedBox.hidden = false;
+
+      try {
+        await copyText(finalUrl);
+        status.textContent = "¡Enlace generado y copiado! ❤️";
+        document.getElementById("btn-copy").textContent = "¡Copiado! ✅";
+      } catch {
+        status.textContent = "Enlace generado. Usa el botón Copiar para compartirlo.";
+      }
+    });
+
+    document.getElementById("btn-copy").addEventListener("click", async () => {
+      try {
+        await copyText(urlInput.value);
+        status.textContent = "¡Enlace copiado correctamente! ✅";
+        document.getElementById("btn-copy").textContent = "¡Copiado! ✅";
+      } catch {
+        status.textContent = "No se pudo copiar automáticamente. Selecciona el enlace y cópialo.";
+        urlInput.focus();
+        urlInput.select();
+      }
+    });
+
+    document.getElementById("btn-preview").addEventListener("click", () => {
+      if (urlInput.value) {
+        window.location.href = urlInput.value;
+      }
+    });
+  }
+
+  restart() {
+    this.miniGame.stop();
+    this.noAttempts = 0;
+    this.yesScale = 1;
+    this.notified = false;
+    this.btnYes.style.transform = "";
+    this.btnNo.textContent = "No 😅";
+    this.btnNo.classList.remove("hidden");
+    this.btnNo.style.position = "";
+    this.btnNo.style.left = "";
+    this.btnNo.style.top = "";
+    this.btnNo.style.zIndex = "";
+    document.getElementById("notification-status").textContent = "";
+    this.openCreatorBtn.classList.remove("hidden");
+    document.getElementById("progress-dots").classList.remove("hidden");
+    this.goToStep(1);
+  }
+}
+
+/* ==========================================
+   INICIALIZACIÓN
+   ========================================== */
+
+document.addEventListener("DOMContentLoaded", () => {
+  window.proposalApp = new ProposalApp();
 });

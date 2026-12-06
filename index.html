@@ -4,22 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0f0c29">
-  <meta name="description" content="Una pequeña sorpresa hecha con mucho cariño.">
+  <meta name="description" content="Una sorpresa especial hecha con cariño.">
+  <meta property="og:title" content="Tengo algo que decirte... ❤️">
+  <meta property="og:description" content="Abre este enlace cuando tengas un minuto libre.">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta http-equiv="X-Frame-Options" content="DENY">
   <meta http-equiv="Referrer-Policy" content="no-referrer">
-  <title>Una pregunta especial ❤️</title>
+  <title>Tengo algo que decirte... ❤️</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="ambient one"></div>
-  <div class="ambient two"></div>
-  <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
 
-  <main class="container">
-    <section class="card" aria-live="polite">
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
-      <div class="step-indicator" id="step-indicator" aria-label="Progreso">
+  <main class="app-container">
+    <section class="glass-card" aria-live="polite">
+
+      <div class="progress-dots" id="progress-dots">
         <span class="dot active"></span>
         <span class="dot"></span>
         <span class="dot"></span>
@@ -28,114 +34,181 @@
       </div>
 
       <!-- PASO 1 -->
-      <section class="step active" id="step-1">
-        <div class="emoji">💌</div>
-        <h1>Hola, <span class="highlight" id="person-name">persona especial</span></h1>
+      <section class="step active" data-step="1">
+        <div class="emoji-hero">👋✨</div>
+        <h1>Hola, <span class="highlight" id="target-name">personita especial</span></h1>
         <p>
-          He preparado algo especial para ti.
-          Solo necesito que me regales unos minutos.
+          Llevo tiempo queriendo decirte algo,
+          pero quería hacerlo de una manera diferente...
         </p>
-        <button class="btn btn-primary" id="start-btn">
-          Comenzar ❤️
+        <button class="btn btn-primary" data-next="2">
+          Continuar →
         </button>
       </section>
 
       <!-- PASO 2 -->
-      <section class="step" id="step-2">
-        <div class="emoji">✨</div>
-        <h1>Hay algo que quiero decirte...</h1>
+      <section class="step" data-step="2">
+        <div class="emoji-hero">💫</div>
+        <h2>Cada momento contigo suma</h2>
         <p>
-          A veces, las personas llegan a nuestra vida y hacen que
-          los días sean más bonitos. Tú tienes esa magia especial.
+          Desde que empezamos a hablar y compartir tiempo juntos,
+          mis días son muchísimo mejores y más divertidos.
         </p>
-        <p>
-          Y antes de hacerte una pregunta, quiero proponerte un pequeño reto.
-        </p>
-        <button class="btn btn-primary" id="game-intro-btn">
-          ¡Acepto el reto! 💗
+        <button class="btn btn-primary" data-next="3">
+          Siguiente reto ✨
         </button>
       </section>
 
-      <!-- PASO 3: MINIJUEGO -->
-      <section class="step" id="step-3">
-        <div class="emoji">💖</div>
-        <h2>¡Atrapa los corazones!</h2>
-        <p>Consigue los 5 corazones para descubrir la sorpresa.</p>
+      <!-- PASO 3 -->
+      <section class="step" data-step="3">
+        <div class="emoji-hero">💗</div>
+        <h2>Desbloquea el mensaje 🔐</h2>
+        <p class="game-instruction">
+          Atrapa los <strong id="hearts-left">5</strong> corazones
+          para revelar la pregunta.
+        </p>
 
-        <div class="game-info">
-          <span>Corazones atrapados: <strong id="hearts-left">0/5</strong></span>
-          <span>Objetivo: 5</span>
+        <div class="minigame-arena" id="minigame-arena">
+          <div class="game-progress-bar">
+            <div class="game-progress-fill" id="game-progress-fill"></div>
+          </div>
         </div>
 
-        <div class="progress-track">
-          <div class="progress-fill" id="game-progress-fill"></div>
-        </div>
-
-        <div class="game-arena" id="minigame-arena"
-             aria-label="Zona de juego. Toca los corazones para atraparlos.">
-        </div>
-
-        <p id="game-message" style="font-size:13px;margin-bottom:0">
-          ¡Vamos, tú puedes! ❤️
+        <p class="game-status" id="game-status">
+          Toca los corazones para atraparlos ❤️
         </p>
       </section>
 
-      <!-- PASO 4: PREGUNTA -->
-      <section class="step" id="step-4">
-        <div class="emoji">🥹</div>
-        <h1>Quiero preguntarte algo...</h1>
-        <p>
-          Después de todo esto, hay una pregunta que tengo guardada
-          en mi corazón.
+      <!-- PASO 4 -->
+      <section class="step" data-step="4">
+        <div class="emoji-hero pulse">💖</div>
+        <h1 class="question-title">
+          <span id="question-text">¿Quieres ser mi</span>
+          <span class="highlight" id="role-title">novia</span>?
+        </h1>
+        <p class="subtitle" id="question-subtitle">
+          Prometo risas, aventuras y momentos especiales.
         </p>
 
-        <h2 style="font-size:27px;margin:24px 0">
-          ¿Quieres ser mi <span id="relationship">pareja</span>? 💗
-        </h2>
-
-        <div class="button-row" id="answer-area">
-          <button class="btn btn-primary" id="yes-btn">
-            ¡SÍ, QUIERO! ❤️
+        <div class="decision-arena" id="decision-arena">
+          <button class="btn btn-yes" id="btn-yes">
+            ¡SÍ, ACEPTO! 😍
           </button>
-          <button class="btn btn-secondary" id="no-btn">
-            No 🙈
+          <button class="btn btn-no" id="btn-no">
+            No 😅
           </button>
         </div>
-
-        <div class="notice" id="answer-notice"></div>
+        <p class="creator-status" id="answer-status"></p>
       </section>
 
-      <!-- PASO 5: FINAL -->
-      <section class="step" id="step-5">
-        <div class="final-heart">💘</div>
-        <h1>¡Sabía que dirías que sí!</h1>
-        <p>
-          Acabas de hacer que mi día sea muchísimo más especial.
-          ¡Este es el comienzo de algo bonito!
+      <!-- PASO 5 -->
+      <section class="step" data-step="5">
+        <div class="emoji-hero bounce">🎉🥰💖</div>
+        <h1>¡SABÍA QUE DIRÍAS QUE SÍ!</h1>
+        <p id="final-message">
+          Acabas de hacerme la persona más feliz del mundo.
+          Prepárate para nuestra próxima cita.
         </p>
 
-        <div class="ticket">
-          <h2>🎟️ Pase especial</h2>
-          <p style="margin-bottom:8px">
-            Válido para una cita inolvidable.
-          </p>
-          <strong>Una cita contigo ❤️</strong>
-          <div class="ticket-date" id="ticket-date"></div>
+        <div class="ticket-date">
+          <span>🎟️ VALE POR UNA CITA INOLVIDABLE</span>
+          <small id="current-date"></small>
         </div>
 
-        <p>
-          Gracias por darme esta oportunidad.
-          ¡Te quiero mucho! 🥰
-        </p>
+        <p>¡Este es el comienzo de algo bonito! ❤️</p>
+        <p class="creator-status" id="notification-status"></p>
         <button class="btn btn-primary" id="restart-btn">
           Volver a ver 💞
         </button>
-        <div class="notice" id="notification-status"></div>
       </section>
 
-      <div class="footer">Hecho con ❤️ para alguien especial</div>
+      <!-- MODO CREADOR -->
+      <section class="step" data-step="creator">
+        <div class="emoji-hero">🛠️</div>
+        <h2>Crea tu enlace único</h2>
+        <p>
+          Personaliza tu propuesta y genera un enlace
+          listo para compartir.
+        </p>
+
+        <form id="creator-form" class="creator-form">
+          <label>
+            Nombre de la persona
+            <input
+              type="text"
+              id="cfg-name"
+              placeholder="Ej. Camila o Mateo"
+              maxlength="35"
+              required
+            >
+          </label>
+
+          <label>
+            Tipo de propuesta
+            <select id="cfg-role">
+              <option value="novia">¿Quieres ser mi novia?</option>
+              <option value="novio">¿Quieres ser mi novio?</option>
+              <option value="pareja">¿Quieres ser mi pareja?</option>
+              <option value="cita">¿Quieres salir conmigo?</option>
+            </select>
+          </label>
+
+          <label>
+            Mensaje final personalizado
+            <input
+              type="text"
+              id="cfg-msg"
+              placeholder="Ej. ¡Nos espera una cita especial!"
+              maxlength="180"
+            >
+          </label>
+
+          <label>
+            ID de Formspree (opcional)
+            <input
+              type="text"
+              id="cfg-formspree"
+              placeholder="Ej. xabcdefg"
+              maxlength="30"
+            >
+          </label>
+
+          <button type="submit" class="btn btn-primary">
+            Generar enlace 🔗
+          </button>
+        </form>
+
+        <div class="generated-box" id="generated-box" hidden>
+          <label for="generated-url">Tu enlace personalizado:</label>
+          <input id="generated-url" type="text" readonly>
+
+          <div class="creator-actions">
+            <button type="button" class="btn-small" id="btn-copy">
+              Copiar 📋
+            </button>
+            <button type="button" class="btn-small" id="btn-preview">
+              Probar 👀
+            </button>
+          </div>
+        </div>
+
+        <p class="creator-status" id="creator-status"></p>
+      </section>
+
+      <div class="footer">
+        Hecho con ❤️ para alguien especial
+      </div>
     </section>
   </main>
+
+  <button
+    type="button"
+    class="floating-create-btn"
+    id="open-creator-btn"
+    aria-label="Crear mi propio enlace"
+  >
+    Crea el tuyo ✨
+  </button>
 
   <script src="js/script.js"></script>
 </body>

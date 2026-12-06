@@ -1,133 +1,135 @@
-/* =========================================
-   VARIABLES Y RESET
-   ========================================= */
-
 :root {
-  --bg-dark: #0f0c29;
+  --bg: #0f0c29;
   --primary: #ff4b7d;
-  --primary-glow: rgba(255,75,125,.5);
   --secondary: #7b2cbf;
-  --text-main: #fff;
-  --text-muted: #d1d5db;
-  --glass-bg: rgba(255,255,255,.08);
-  --glass-border: rgba(255,255,255,.18);
-  --transition: cubic-bezier(.22,1,.36,1);
+  --text: #ffffff;
+  --muted: #d1d5db;
+  --glass: rgba(255,255,255,.08);
+  --border: rgba(255,255,255,.17);
+  --ease: cubic-bezier(.22,1,.36,1);
 }
 
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  min-height: 100svh;
-  overflow-x: hidden;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont,
-               "Segoe UI", sans-serif;
-  color: var(--text-main);
-  background:
-    radial-gradient(circle at 15% 20%, #32145b 0, transparent 35%),
-    radial-gradient(circle at 85% 80%, #551b49 0, transparent 35%),
-    linear-gradient(135deg, #0f0c29, #19113d 55%, #30143e);
+  min-height: 100dvh;
+  padding: 22px 14px 65px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 15px;
+  overflow-x: hidden;
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(circle at 10% 15%, #44205f 0, transparent 35%),
+    radial-gradient(circle at 90% 85%, #541b48 0, transparent 35%),
+    linear-gradient(135deg, #0f0c29, #19113d, #30143e);
 }
 
-button {
+button, input, select {
   font: inherit;
 }
 
-/* =========================================
-   ELEMENTOS AMBIENTALES
-   ========================================= */
-
-.ambient {
-  position: fixed;
-  width: 260px;
-  height: 260px;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: .22;
-  pointer-events: none;
-  animation: float 9s ease-in-out infinite alternate;
+button {
+  cursor: pointer;
 }
 
-.ambient.one {
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(85px);
+  opacity: .32;
+  animation: floatBlob 12s ease-in-out infinite alternate;
+}
+
+.blob-1 {
+  width: 300px;
+  height: 300px;
   background: #ff4b7d;
   top: -90px;
-  left: -80px;
+  left: -90px;
 }
 
-.ambient.two {
+.blob-2 {
+  width: 350px;
+  height: 350px;
   background: #7b2cbf;
-  right: -90px;
-  bottom: -90px;
+  right: -100px;
+  bottom: -100px;
   animation-delay: -4s;
 }
 
-@keyframes float {
-  from { transform: translate(0,0) scale(1); }
-  to { transform: translate(35px,25px) scale(1.15); }
+.blob-3 {
+  width: 220px;
+  height: 220px;
+  background: #ff8fa3;
+  left: 50%;
+  top: 50%;
+  animation-delay: -7s;
 }
 
-/* =========================================
-   CONTENEDOR Y TARJETA
-   ========================================= */
+@keyframes floatBlob {
+  from { transform: translate(0,0) scale(1); }
+  to { transform: translate(35px,-30px) scale(1.15); }
+}
 
-.container {
+#fx-canvas {
+  position: fixed;
+  inset: 0;
   width: 100%;
-  max-width: 560px;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.app-container {
   position: relative;
   z-index: 2;
+  width: 100%;
+  max-width: 490px;
 }
 
-.card {
-  position: relative;
-  overflow: hidden;
-  min-height: 480px;
-  padding: 38px 30px;
-  border: 1px solid var(--glass-border);
-  border-radius: 28px;
-  background: var(--glass-bg);
+.glass-card {
+  width: 100%;
+  padding: 35px 27px;
+  border: 1px solid var(--border);
+  border-radius: 27px;
+  background: var(--glass);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  box-shadow: 0 25px 80px rgba(0,0,0,.35);
+  box-shadow: 0 25px 70px rgba(0,0,0,.35);
   text-align: center;
+  position: relative;
+  overflow: hidden;
 }
 
-.card::before {
+.glass-card::before {
   content: "";
   position: absolute;
-  inset: 0 0 auto;
+  top: 0;
+  left: 10%;
+  width: 80%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #ff4b7d, #b56cff, transparent);
+  background: linear-gradient(90deg,transparent,#ff4b7d,#b56cff,transparent);
 }
 
-/* =========================================
-   PASOS Y ANIMACIONES
-   ========================================= */
-
-.step {
-  display: none;
-  animation: appear .65s var(--transition) both;
-}
-
-.step.active {
-  display: block;
-}
-
-@keyframes appear {
-  from { opacity: 0; transform: translateY(18px) scale(.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.step-indicator {
+.progress-dots {
   display: flex;
   justify-content: center;
-  gap: 9px;
+  gap: 8px;
   margin-bottom: 28px;
 }
 
@@ -140,243 +142,339 @@ button {
 }
 
 .dot.active {
-  width: 25px;
+  width: 24px;
   background: var(--primary);
-  box-shadow: 0 0 12px var(--primary-glow);
+  box-shadow: 0 0 12px rgba(255,75,125,.5);
 }
 
-.emoji {
-  font-size: 64px;
-  margin: 5px 0 18px;
+.step {
+  display: none;
+}
+
+.step.active {
+  display: block;
+  animation: fadeUp .55s var(--ease) both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(17px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.emoji-hero {
   display: inline-block;
-  animation: heartbeat 1.7s infinite;
+  font-size: 62px;
+  margin: 5px 0 18px;
 }
 
-@keyframes heartbeat {
-  0%,100% { transform: scale(1); }
-  12% { transform: scale(1.13); }
-  24% { transform: scale(1); }
-  36% { transform: scale(1.1); }
+.pulse {
+  animation: pulse 1.5s infinite;
+}
+
+.bounce {
+  animation: bounce 1s infinite alternate;
+}
+
+@keyframes pulse {
+  50% { transform: scale(1.15); }
+}
+
+@keyframes bounce {
+  to { transform: translateY(-10px); }
+}
+
+h1, h2 {
+  line-height: 1.2;
+  margin: 0 0 16px;
+  font-weight: 750;
 }
 
 h1 {
-  font-size: clamp(26px, 6vw, 36px);
-  line-height: 1.2;
-  margin: 0 0 17px;
-  letter-spacing: -.8px;
+  font-size: clamp(27px, 6vw, 35px);
 }
 
 h2 {
   font-size: 25px;
-  margin: 0 0 15px;
 }
 
 p {
-  color: var(--text-muted);
-  font-size: 16px;
+  color: var(--muted);
+  font-size: 15px;
   line-height: 1.7;
-  margin: 0 0 24px;
+  margin: 0 0 23px;
 }
 
 .highlight {
   color: #ff91b0;
-  font-weight: 750;
+  background: linear-gradient(90deg,#ff91b0,#ff4b7d);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
-
-/* =========================================
-   BOTONES
-   ========================================= */
 
 .btn {
   border: 0;
-  border-radius: 50px;
-  padding: 14px 27px;
-  min-height: 49px;
-  color: white;
+  border-radius: 15px;
+  padding: 14px 24px;
+  min-height: 48px;
   font-weight: 750;
-  cursor: pointer;
-  transition: transform .25s var(--transition), box-shadow .25s;
-  -webkit-tap-highlight-color: transparent;
+  color: white;
+  transition: transform .25s var(--ease), box-shadow .25s;
+  touch-action: manipulation;
 }
 
-.btn:focus-visible {
+.btn:focus-visible,
+input:focus-visible,
+select:focus-visible {
   outline: 3px solid white;
-  outline-offset: 4px;
+  outline-offset: 3px;
 }
 
-.btn-primary {
-  background: linear-gradient(135deg, #ff4b7d, #d62e78);
-  box-shadow: 0 8px 25px rgba(255,75,125,.35);
+.btn-primary, .btn-yes {
+  background: linear-gradient(135deg,#ff4b7d,#ff758f);
+  box-shadow: 0 9px 25px rgba(255,75,125,.3);
 }
 
-.btn-primary:hover {
+.btn-primary:hover, .btn-yes:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 30px rgba(255,75,125,.5);
+  box-shadow: 0 14px 30px rgba(255,75,125,.45);
 }
 
-.btn-secondary {
+.btn-secondary, .btn-no {
   background: rgba(255,255,255,.12);
+  color: white;
   border: 1px solid rgba(255,255,255,.2);
 }
 
-.button-row {
+.decision-arena {
+  min-height: 105px;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
-  gap: 16px;
-  min-height: 75px;
+  gap: 15px;
   position: relative;
 }
 
-/* =========================================
-   MINIJUEGO
-   ========================================= */
+.btn-no {
+  position: relative;
+  z-index: 20;
+  transition: left .2s, top .2s;
+}
 
-.game-arena {
-  height: 245px;
+.game-instruction {
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+
+.minigame-arena {
+  height: 235px;
   position: relative;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 19px;
   border: 1px solid rgba(255,255,255,.15);
-  background: rgba(0,0,0,.16);
-  margin: 20px 0 16px;
+  background: rgba(0,0,0,.2);
+  margin: 16px 0 10px;
   touch-action: manipulation;
+}
+
+.game-progress-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 6px;
+  width: 100%;
+  background: rgba(255,255,255,.12);
+  z-index: 2;
+}
+
+.game-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,#ff4b7d,#ffb3c1);
+  transition: width .3s;
 }
 
 .target-heart {
   position: absolute;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
   border: 0;
+  padding: 0;
   background: transparent;
-  font-size: 36px;
+  font-size: 34px;
   cursor: pointer;
-  padding: 8px;
-  line-height: 1;
-  filter: drop-shadow(0 0 9px rgba(255,75,125,.6));
-  animation: heartFloat 1.4s ease-in-out infinite alternate;
-  transition: transform .2s;
+  animation: popIn .3s ease both;
   touch-action: manipulation;
 }
 
-.target-heart:hover {
-  transform: scale(1.25);
+@keyframes popIn {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
 }
 
-@keyframes heartFloat {
-  from { translate: 0 0; }
-  to { translate: 0 -9px; }
-}
-
-.progress-track {
-  height: 9px;
-  width: 100%;
-  border-radius: 20px;
-  overflow: hidden;
-  background: rgba(255,255,255,.13);
-  margin: 12px 0;
-}
-
-.progress-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, #ff4b7d, #ff9ab5);
-  border-radius: inherit;
-  transition: width .35s;
-}
-
-.game-info {
-  display: flex;
-  justify-content: space-between;
-  color: #f4c9d7;
+.game-status {
+  color: #ffb3c1;
   font-size: 13px;
-}
-
-/* =========================================
-   TICKET FINAL
-   ========================================= */
-
-.ticket {
-  margin: 22px 0;
-  padding: 22px;
-  border: 1px dashed rgba(255,255,255,.45);
-  border-radius: 18px;
-  background: rgba(255,255,255,.07);
-  position: relative;
-}
-
-.ticket h2 {
-  color: #ff91b0;
+  min-height: 22px;
+  margin: 10px 0 0;
 }
 
 .ticket-date {
-  font-size: 14px;
-  color: #fff;
-  margin-top: 12px;
+  background: rgba(255,75,125,.13);
+  border: 1px dashed #ff758f;
+  border-radius: 16px;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #ffb3c1;
+  font-weight: 750;
+  margin: 22px 0;
 }
 
-.final-heart {
-  font-size: 80px;
-  animation: heartbeat 1.2s infinite;
+.ticket-date small {
+  color: var(--muted);
+  font-weight: 400;
 }
 
-/* =========================================
-   MISCELANEOS
-   ========================================= */
+.creator-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: left;
+  margin-top: 20px;
+}
 
-.footer {
-  margin-top: 22px;
-  font-size: 11px;
+.creator-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.creator-form input,
+.creator-form select {
+  width: 100%;
+  min-height: 45px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid rgba(255,255,255,.2);
+  background: rgba(15,12,41,.75);
+  color: white;
+  outline: none;
+}
+
+.creator-form input::placeholder {
   color: rgba(255,255,255,.4);
 }
 
-.confetti {
-  position: fixed;
-  inset: 0;
+.creator-form select option {
+  color: white;
+  background: #19113d;
+}
+
+.generated-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 17px;
+  border-top: 1px solid var(--border);
+}
+
+.generated-box[hidden] {
+  display: none;
+}
+
+.generated-box input {
   width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 10;
-}
-
-.notice {
-  min-height: 20px;
+  padding: 11px;
+  color: #ffb3c1;
+  background: rgba(255,75,125,.1);
+  border: 1px dashed #ff758f;
+  border-radius: 10px;
   font-size: 12px;
-  color: #ffc5d5;
-  margin-top: 12px;
 }
 
-/* =========================================
-   RESPONSIVIDAD Y ACCESIBILIDAD
-   ========================================= */
+.creator-actions {
+  display: flex;
+  gap: 10px;
+}
 
-@media(max-width: 480px) {
+.btn-small {
+  flex: 1;
+  padding: 11px;
+  font-size: 13px;
+  background: rgba(255,255,255,.14);
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.creator-status {
+  font-size: 12px;
+  min-height: 20px;
+  color: #ffb3c1;
+  margin: 10px 0 0;
+}
+
+.floating-create-btn {
+  position: fixed;
+  right: 15px;
+  bottom: 15px;
+  z-index: 40;
+  border: 1px solid rgba(255,255,255,.17);
+  border-radius: 30px;
+  padding: 9px 15px;
+  color: rgba(255,255,255,.8);
+  background: rgba(255,255,255,.09);
+  backdrop-filter: blur(12px);
+  font-size: 12px;
+  transition: .25s;
+}
+
+.floating-create-btn:hover {
+  background: rgba(255,75,125,.25);
+  color: white;
+  transform: translateY(-2px);
+}
+
+.footer {
+  margin-top: 24px;
+  color: rgba(255,255,255,.38);
+  font-size: 11px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media(max-width:480px) {
   body {
-    padding: 14px 10px;
+    padding: 14px 10px 65px;
   }
 
-  .card {
-    padding: 30px 19px;
-    min-height: 460px;
+  .glass-card {
+    padding: 29px 19px;
   }
 
-  .emoji {
-    font-size: 55px;
+  .emoji-hero {
+    font-size: 54px;
   }
 
-  .btn {
-    padding: 13px 22px;
-  }
-
-  .game-arena {
-    height: 220px;
+  .minigame-arena {
+    height: 215px;
   }
 }
 
-@media(prefers-reduced-motion: reduce) {
+@media(prefers-reduced-motion:reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
     transition-duration: .01ms !important;
   }
 }

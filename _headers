@@ -4,9 +4,4 @@
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
 
-  # Política de seguridad de contenido (CSP)
-  # Permite recursos propios y el endpoint de Formspree para notificaciones opcionales.
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://formspree.io; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://formspree.io;
-
-  # Forzar HTTPS (HSTS) solo si tu sitio ya usa dominio personalizado con HTTPS.
-  # Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
