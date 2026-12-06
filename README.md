@@ -268,5 +268,3 @@ Creado con dedicación por @CodigoSecreto. Proyecto personal concebido como espa
 Si tienes dudas sobre el despliegue, la configuración de Formspree o mejoras de seguridad, abre un **Issue** en este repositorio o contacta mediante los canales del perfil de GitHub.
 
 ---
-
-> ⚠️ **Nota importante:** Este proyecto tiene fines educativos y personales. El uso del botón evasivo y las técnicas de interacción deben usarse de manera ética y responsable, únicamente en entornos controlados y con consentimiento.
