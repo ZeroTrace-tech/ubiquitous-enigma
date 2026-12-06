@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f0c29">
+  <meta name="description" content="Una pequeña sorpresa hecha con mucho cariño.">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="Referrer-Policy" content="no-referrer">
+  <title>Una pregunta especial ❤️</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="ambient one"></div>
+  <div class="ambient two"></div>
+  <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+
+  <main class="container">
+    <section class="card" aria-live="polite">
+
+      <div class="step-indicator" id="step-indicator" aria-label="Progreso">
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+
+      <!-- PASO 1 -->
+      <section class="step active" id="step-1">
+        <div class="emoji">💌</div>
+        <h1>Hola, <span class="highlight" id="person-name">persona especial</span></h1>
+        <p>
+          He preparado algo especial para ti.
+          Solo necesito que me regales unos minutos.
+        </p>
+        <button class="btn btn-primary" id="start-btn">
+          Comenzar ❤️
+        </button>
+      </section>
+
+      <!-- PASO 2 -->
+      <section class="step" id="step-2">
+        <div class="emoji">✨</div>
+        <h1>Hay algo que quiero decirte...</h1>
+        <p>
+          A veces, las personas llegan a nuestra vida y hacen que
+          los días sean más bonitos. Tú tienes esa magia especial.
+        </p>
+        <p>
+          Y antes de hacerte una pregunta, quiero proponerte un pequeño reto.
+        </p>
+        <button class="btn btn-primary" id="game-intro-btn">
+          ¡Acepto el reto! 💗
+        </button>
+      </section>
+
+      <!-- PASO 3: MINIJUEGO -->
+      <section class="step" id="step-3">
+        <div class="emoji">💖</div>
+        <h2>¡Atrapa los corazones!</h2>
+        <p>Consigue los 5 corazones para descubrir la sorpresa.</p>
+
+        <div class="game-info">
+          <span>Corazones atrapados: <strong id="hearts-left">0/5</strong></span>
+          <span>Objetivo: 5</span>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="game-progress-fill"></div>
+        </div>
+
+        <div class="game-arena" id="minigame-arena"
+             aria-label="Zona de juego. Toca los corazones para atraparlos.">
+        </div>
+
+        <p id="game-message" style="font-size:13px;margin-bottom:0">
+          ¡Vamos, tú puedes! ❤️
+        </p>
+      </section>
+
+      <!-- PASO 4: PREGUNTA -->
+      <section class="step" id="step-4">
+        <div class="emoji">🥹</div>
+        <h1>Quiero preguntarte algo...</h1>
+        <p>
+          Después de todo esto, hay una pregunta que tengo guardada
+          en mi corazón.
+        </p>
+
+        <h2 style="font-size:27px;margin:24px 0">
+          ¿Quieres ser mi <span id="relationship">pareja</span>? 💗
+        </h2>
+
+        <div class="button-row" id="answer-area">
+          <button class="btn btn-primary" id="yes-btn">
+            ¡SÍ, QUIERO! ❤️
+          </button>
+          <button class="btn btn-secondary" id="no-btn">
+            No 🙈
+          </button>
+        </div>
+
+        <div class="notice" id="answer-notice"></div>
+      </section>
+
+      <!-- PASO 5: FINAL -->
+      <section class="step" id="step-5">
+        <div class="final-heart">💘</div>
+        <h1>¡Sabía que dirías que sí!</h1>
+        <p>
+          Acabas de hacer que mi día sea muchísimo más especial.
+          ¡Este es el comienzo de algo bonito!
+        </p>
+
+        <div class="ticket">
+          <h2>🎟️ Pase especial</h2>
+          <p style="margin-bottom:8px">
+            Válido para una cita inolvidable.
+          </p>
+          <strong>Una cita contigo ❤️</strong>
+          <div class="ticket-date" id="ticket-date"></div>
+        </div>
+
+        <p>
+          Gracias por darme esta oportunidad.
+          ¡Te quiero mucho! 🥰
+        </p>
+        <button class="btn btn-primary" id="restart-btn">
+          Volver a ver 💞
+        </button>
+        <div class="notice" id="notification-status"></div>
+      </section>
+
+      <div class="footer">Hecho con ❤️ para alguien especial</div>
+    </section>
+  </main>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
