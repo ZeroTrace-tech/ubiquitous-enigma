@@ -23,6 +23,37 @@ El sitio permite que cualquier usuario genere su propio enlace personalizado med
 
 ---
 
+## ⚠️ Importante: deshabilitar Jekyll (solución al error de Pages)
+
+Este sitio es **100 % estático** y **no usa Jekyll**. GitHub Pages, por defecto, intenta construir sitios con Jekyll y eso genera el error:
+
+> `No such file or directory @ dir_chdir0 - /github/workspace/docs`
+
+Para corregirlo, sigue estos dos pasos:
+
+### 1. Archivo `.nojekyll`
+El repositorio ya incluye un archivo vacío llamado `.nojekyll` en la raíz. Este archivo le indica a GitHub Pages que **no procese el sitio con Jekyll** y que sirva los archivos tal cual están.
+
+Si no existe, créalo manualmente:
+
+```bash
+touch .nojekyll
+git add .nojekyll
+git commit -m "feat: add .nojekyll to disable Jekyll on GitHub Pages"
+git push origin main
+```
+
+### 2. Configuración correcta de GitHub Pages
+En **Settings → Pages** de tu repositorio:
+
+- **Source:** Deploy from a branch
+- **Branch:** `main`
+- **Folder:** `/ (root)` ← **IMPORTANTE: no selecciones `/docs`**, porque esa carpeta no existe y causa el error.
+
+Luego haz clic en **Save**. El sitio estará listo en 1-2 minutos.
+
+---
+
 ## ✨ Características principales
 
 | Característica | Descripción |
@@ -61,6 +92,7 @@ TU_REPOSITORIO/
 ├── js/
 │   └── script.js           # Lógica completa: ProposalApp, HeartCatcherGame, ParticleEngine, PayloadCodec
 ├── _headers                # Cabeceras de seguridad aplicadas por GitHub Pages
+├── .nojekyll               # Deshabilita Jekyll en GitHub Pages (sitio estático)
 ├── .gitignore              # Archivos y carpetas ignorados por Git
 └── README.md               # Documentación del proyecto
 ```
